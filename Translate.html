@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LingoFlip — Học Từ Vựng Tiếng Anh Theo Ngữ Cảnh 3D</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 via CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Lora & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Prevent horizontal overflow and right-margin gap on all mobile viewports */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar on horizontal tab strip while preserving touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Minimalist Book-Page Dotted Underlines (No background highlight boxes) */
+    .token-wrapper {
+      display: inline;
+      position: relative;
+      perspective: 1000px;
+    }
+
+    .token-front {
+      display: inline;
+      cursor: pointer;
+      color: #1f2937;
+      background: transparent;
+      padding: 1px 1px 3px 1px;
+      border-bottom-width: 2px;
+      border-bottom-style: dotted;
+      border-radius: 2px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dark .token-front {
+      color: #e2e8f0;
+    }
+
+    .token-front:hover {
+      background-color: rgba(99, 102, 241, 0.06);
+    }
+
+    .dark .token-front:hover {
+      background-color: rgba(129, 140, 248, 0.12);
+    }
+
+    /* 5 Soft Dotted Underline Colors */
+    .u-single {
+      border-bottom-color: #60a5fa; /* Soft Blue - Từ đơn */
+    }
+    .u-compound {
+      border-bottom-color: #a78bfa; /* Soft Lavender - Từ ghép */
+    }
+    .u-collocation {
+      border-bottom-color: #34d399; /* Soft Emerald - Collocation / Idiom */
+    }
+    .u-noun_phrase {
+      border-bottom-color: #fbbf24; /* Soft Amber - Cụm danh từ */
+    }
+    .u-grammar {
+      border-bottom-color: #f87171; /* Soft Coral - Cấu trúc ngữ pháp */
+    }
+
+    /* In-Place 3D Flipped Card */
+    .in-place-card {
+      display: inline-block;
+      vertical-align: middle;
+      width: min(380px, calc(100vw - 36px));
+      max-width: 100%;
+      margin: 8px 2px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.5;
+      text-align: left;
+      transform-origin: center center;
+      animation: flipIn3D 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 20;
+    }
+
+    .dark .in-place-card {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes flipIn3D {
+      0% {
+        opacity: 0;
+        transform: perspective(1000px) rotateX(-72deg) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) rotateX(0deg) scale(1);
+      }
+    }
+
+    /* 3D Flashcard Review Mode */
+    .fc-scene {
+      perspective: 1100px;
+    }
+    .fc-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .fc-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .fc-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Visually accessible file input for Android/Opera compatibility */
+    .sr-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="bg-[#f8f7f4] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER & TAB BAR ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <!-- Top Compact Toolbar -->
+    <div class="w-full max-w-4xl mx-auto px-2.5 sm:px-4 h-14 flex items-center justify-between gap-1 sm:gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-1.5 min-w-0 shrink">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+          <i class="fa-solid fa-layer-group text-xs sm:text-sm"></i>
+        </div>
+        <span class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent truncate">
+          LingoFlip
+        </span>
+      </div>
+
+      <!-- Compact Action Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- + Thêm Button -->
+        <button type="button" onclick="openAddModal('file')" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-xs sm:text-sm transition shadow-xs">
+          <i class="fa-solid fa-plus text-[11px]"></i>
+          <span>Thêm</span>
+        </button>
+
+        <!-- Direct .JSON Label Trigger (Mobile/Opera Safe) -->
+        <label for="toolbarJsonInput" title="Chọn trực tiếp file .json từ máy" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800 font-semibold text-xs sm:text-sm cursor-pointer transition select-none">
+          <i class="fa-solid fa-file-import text-[11px]"></i>
+          <span>.JSON</span>
+        </label>
+        <input id="toolbarJsonInput" type="file" accept=".json,application/json,text/plain,*/*" multiple class="sr-file-input" onchange="handleDirectFileSelect(event)" />
+
+        <!-- 📚 Tổng quan Button -->
+        <button type="button" onclick="openOverviewModal()" title="Tổng quan danh sách bài học" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition">
+          <span>📚</span>
+          <span class="hidden md:inline">Tổng quan</span>
+          <span id="badgeLessonCount" class="px-1.5 py-0.2 rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold">3</span>
+        </button>
+
+        <!-- ⭐ Sổ tay Button -->
+        <button type="button" onclick="openNotebookModal()" title="Sổ tay từ vựng đã lưu" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/70 font-semibold text-xs sm:text-sm transition">
+          <span>⭐</span>
+          <span class="hidden md:inline">Sổ tay</span>
+          <span id="badgeNotebookCount" class="px-1.5 py-0.2 rounded-md bg-amber-200/70 dark:bg-amber-900 text-amber-900 dark:text-amber-200 text-[11px] font-bold">0</span>
+        </button>
+
+        <!-- ⋮ More Menu -->
+        <div class="relative">
+          <button type="button" onclick="toggleMoreMenu(event)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="Tùy chọn khác">
+            <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
+          </button>
+          <div id="moreMenuDropdown" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 text-xs sm:text-sm">
+            <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5">
+              <i class="fa-solid fa-download text-indigo-500 w-4"></i>
+              <span>Xuất sao lưu toàn bộ (.json)</span>
+            </button>
+            <label for="restoreBackupInput" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 cursor-pointer">
+              <i class="fa-solid fa-upload text-emerald-500 w-4"></i>
+              <span>Khôi phục từ file sao lưu</span>
+            </label>
+            <input id="restoreBackupInput" type="file" accept=".json,application/json,text/plain,*/*" class="sr-file-input" onchange="handleBackupRestoreSelect(event)" />
+            <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+            <button type="button" onclick="downloadOfflineHtml()" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 font-medium">
+              <i class="fa-solid fa-file-code text-violet-500 w-4"></i>
+              <span>Tải file HTML dùng ngoại tuyến</span>
+            </button>
+            <button type="button" onclick="toggleDarkMode()" class="w-full px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5">
+              <i id="themeIcon" class="fa-solid fa-moon text-amber-500 w-4"></i>
+              <span id="themeLabel">Giao diện tối (Dark Mode)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Constrained Horizontal Lesson Tabs Bar -->
+    <div class="w-full bg-slate-100/80 dark:bg-slate-950/70 border-t border-slate-200/60 dark:border-slate-800/80">
+      <div id="lessonTabsBar" class="w-full max-w-4xl mx-auto px-2.5 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <!-- Tabs rendered dynamically -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN READING CONTAINER ==================== -->
+  <main class="w-full max-w-4xl mx-auto px-2.5 sm:px-4 py-5 sm:py-7 flex-1">
+    <!-- Minimalist Legend & Reader Controls -->
+    <div class="w-full mb-4 p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <span class="pb-0.5 border-b-2 border-dotted border-[#60a5fa]">Từ đơn</span>
+        <span class="pb-0.5 border-b-2 border-dotted border-[#a78bfa]">Từ ghép</span>
+        <span class="pb-0.5 border-b-2 border-dotted border-[#34d399]">Collocation / Idiom</span>
+        <span class="pb-0.5 border-b-2 border-dotted border-[#fbbf24]">Cụm danh từ</span>
+        <span class="pb-0.5 border-b-2 border-dotted border-[#f87171]">Cấu trúc ngữ pháp</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 ml-auto">
+        <button type="button" onclick="readEntirePassage()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition">
+          <i class="fa-solid fa-volume-high text-[11px]"></i>
+          <span>Đọc cả bài</span>
+        </button>
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 text-xs font-semibold">
+          <button type="button" onclick="adjustFontSize(-1)" class="px-2 py-1 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Giảm cỡ chữ">A-</button>
+          <button type="button" onclick="adjustFontSize(1)" class="px-2 py-1 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition" title="Tăng cỡ chữ">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warm Cream Book Paper Card (Full-width symmetrical layout) -->
+    <article class="w-full bg-[#fdfcf9] dark:bg-slate-900 rounded-3xl border border-stone-200/90 dark:border-slate-800 shadow-2xs p-4 sm:p-8 md:p-10">
+      <!-- Article Metadata Header -->
+      <div class="pb-4 mb-6 border-b border-stone-200/75 dark:border-slate-800 flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="activeLessonSource" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <i class="fa-solid fa-book-open text-[10px]"></i>
+              <span>TOEIC Part 7</span>
+            </span>
+            <span id="activeLessonProgress" class="text-xs font-medium text-stone-500 dark:text-slate-400">
+              Đã lật 0/0 thẻ (0%)
+            </span>
+          </div>
+          <h1 id="activeLessonTitle" class="text-lg sm:text-2xl font-extrabold text-stone-900 dark:text-white tracking-tight leading-snug">
+            The Shift Toward Hybrid Work Models
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnCloseOpenCard" onclick="closeOpenCard()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 text-xs font-semibold text-stone-700 dark:text-slate-200 transition">
+            <i class="fa-solid fa-compress text-[11px]"></i>
+            <span>Úp thẻ</span>
+          </button>
+          <button type="button" onclick="resetLessonProgress()" title="Đặt lại tiến độ bài này" class="w-8 h-8 rounded-xl text-stone-400 hover:text-stone-600 hover:bg-stone-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+            <i class="fa-solid fa-rotate-left text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seamless Continuous Reading Text -->
+      <div id="readingBody" class="font-serif text-[#1f2937] dark:text-slate-100 leading-[2.25] text-[18px] space-y-6 break-words">
+        <!-- Rendered inline paragraphs -->
+      </div>
+
+      <!-- Footer Hint -->
+      <div class="mt-8 pt-4 border-t border-stone-200/75 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-400 dark:text-slate-500">
+        <span><i class="fa-solid fa-hand-pointer mr-1.5"></i>Chạm vào bất kỳ từ/cụm từ gạch chân nào để lật thẻ 3D tại chỗ.</span>
+        <span>Tự động lưu trên trình duyệt</span>
+      </div>
+    </article>
+  </main>
+
+  <!-- ==================== MODAL 1: + THÊM BÀI MỚI ==================== -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i class="fa-solid fa-folder-plus text-sm"></i>
+          </div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Thêm bài học mới</h2>
+        </div>
+        <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- 3 Mode Tabs -->
+      <div class="px-4 pt-3 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" id="tabBtnFile" onclick="switchAddMode('file')" class="px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white dark:bg-slate-900 whitespace-nowrap">
+          <i class="fa-solid fa-file-arrow-up mr-1"></i>Chọn file .JSON
+        </button>
+        <button type="button" id="tabBtnJson" onclick="switchAddMode('json')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+          <i class="fa-solid fa-code mr-1"></i>Dán JSON chuẩn
+        </button>
+        <button type="button" id="tabBtnRaw" onclick="switchAddMode('raw')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 whitespace-nowrap">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Văn bản thô
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Mode 1: Direct File Picker Label -->
+        <div id="panelFile" class="space-y-4">
+          <label for="modalJsonInput" id="dropZoneLabel" class="block border-2 border-dashed border-emerald-300 dark:border-emerald-700 hover:border-emerald-500 rounded-2xl p-7 text-center cursor-pointer transition bg-emerald-50/40 dark:bg-emerald-950/20">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto mb-3 text-xl">
+              <i class="fa-solid fa-file-circle-plus"></i>
+            </div>
+            <p class="font-bold text-slate-800 dark:text-slate-100 text-sm sm:text-base">
+              Chạm vào đây để chọn file <span class="text-emerald-600 dark:text-emerald-400">.json</span> từ thiết bị
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto">
+              Hỗ trợ chọn 1 hoặc nhiều file xuất ra từ kỹ năng <strong>@dich-con</strong>. Bài mới sẽ được thêm trực tiếp vào thanh Tab và mở ngay lập tức.
+            </p>
+          </label>
+          <input id="modalJsonInput" type="file" accept=".json,application/json,text/plain,*/*" multiple class="sr-file-input" onchange="handleDirectFileSelect(event, true)" />
+        </div>
+
+        <!-- Mode 2: Paste JSON -->
+        <div id="panelJson" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Dán mã JSON cấu trúc bài học:</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyAiPromptTemplate()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200">
+                <i class="fa-regular fa-copy mr-1"></i>Copy Prompt AI
+              </button>
+              <button type="button" onclick="insertSampleJson()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                Điền mẫu JSON
+              </button>
+            </div>
+          </div>
+          <textarea id="pasteJsonTextarea" rows="8" placeholder='{"title": "Tên bài học", "source": "TOEIC Part 7", "paragraphs": [ ... ]}' class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <button type="button" onclick="submitPastedJson()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-xs">
+            <i class="fa-solid fa-check mr-1.5"></i>Nạp bài từ JSON
+          </button>
+        </div>
+
+        <!-- Mode 3: Raw Text Quick Import -->
+        <div id="panelRaw" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề bài học</label>
+              <input id="rawTitleInput" type="text" placeholder="VD: Thông báo họp nội bộ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Thể loại / Nguồn</label>
+              <input id="rawSourceInput" type="text" placeholder="VD: TOEIC Part 7, IELTS..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Đoạn văn tiếng Anh</label>
+            <textarea id="rawTextInput" rows="6" placeholder="Dán đoạn văn tiếng Anh vào đây để tách cụm tự động..." class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <button type="button" onclick="submitRawText()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-xs">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Tách từ & Tạo bài ngay
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: TỔNG QUAN BÀI HỌC ==================== -->
+  <div id="overviewModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📚</span>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Tổng quan bài học</h2>
+        </div>
+        <button type="button" onclick="closeOverviewModal()" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="overviewListContainer" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+        <button type="button" onclick="closeOverviewModal(); openAddModal('file');" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          <i class="fa-solid fa-plus"></i> Thêm bài mới
+        </button>
+        <button type="button" onclick="closeOverviewModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SỔ TAY TỪ VỰNG ==================== -->
+  <div id="notebookModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⭐</span>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Sổ tay từ vựng</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex text-xs font-semibold">
+            <button type="button" id="nbTabList" onclick="switchNotebookTab('list')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 shadow-2xs">Danh sách</button>
+            <button type="button" id="nbTabFlashcard" onclick="switchNotebookTab('flashcard')" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300">Flashcard 3D</button>
+          </div>
+          <button type="button" onclick="exportNotebookCsv()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-semibold">
+            <i class="fa-solid fa-file-csv mr-1"></i>CSV
+          </button>
+          <button type="button" onclick="closeNotebookModal()" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="nbListPanel" class="p-5 overflow-y-auto flex-1 space-y-3">
+        <input id="nbSearchInput" type="text" oninput="renderNotebookList()" placeholder="Tìm từ vựng hoặc nghĩa tiếng Việt..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div id="nbItemsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div id="nbFlashcardPanel" class="hidden p-5 flex-1 flex flex-col items-center justify-center"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastStack" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[92vw] max-w-md pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DEFAULT 3 COMPLETE LESSONS (100% UNDERLINED & ANNOTATED)
+    // -------------------------------------------------------------------------
+    const DEFAULT_LESSONS = [
+      {
+        id: 'lesson_1_hybrid_work',
+        title: 'The Shift Toward Hybrid Work Models',
+        source: 'TOEIC Part 7 / Business Article',
+        paragraphs: [
+          [
+            { text: 'In recent years', type: 'collocation', ipa: '/ɪn ˈriːsnt jɪrz/', pos: 'Cụm trạng ngữ', meaning: 'Trong những năm gần đây', explanation: 'Thường đi kèm thì hiện tại hoàn thành để diễn tả xu hướng kéo dài từ quá khứ tới hiện tại.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.', punct: ',' },
+            { text: 'multinational corporations', type: 'noun_phrase', ipa: '/ˌmʌltiˈnæʃnəl ˌkɔːrpəˈreɪʃnz/', pos: 'Cụm danh từ', meaning: 'các tập đoàn đa quốc gia', explanation: 'Tính từ "multinational" bổ nghĩa cho danh từ số nhiều "corporations".', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'have rolled out', type: 'collocation', ipa: '/hæv roʊld aʊt/', pos: 'Cụm động từ (Phrasal Verb)', meaning: 'đã triển khai, áp dụng rộng rãi', explanation: '"Roll out" trong kinh doanh mang nghĩa chính thức ra mắt hoặc áp dụng một chính sách mới.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'hybrid work models', type: 'noun_phrase', ipa: '/ˈhaɪbrɪd wɜːrk ˈmɑːdlz/', pos: 'Cụm danh từ', meaning: 'các mô hình làm việc kết hợp', explanation: 'Chỉ hình thức kết hợp giữa làm việc tại văn phòng và làm việc từ xa.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'in order to', type: 'grammar', ipa: '/ɪn ˈɔːrdər tuː/', pos: 'Cấu trúc chỉ mục đích', meaning: 'nhằm mục đích, để', explanation: 'Cấu trúc trang trọng hơn "to + V-inf", nêu rõ mục tiêu của hành động.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'attract', type: 'single', ipa: '/əˈtrækt/', pos: 'Động từ', meaning: 'thu hút', explanation: 'Động từ nguyên mẫu theo sau "in order to".', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'top-tier', type: 'compound', ipa: '/ˌtɑːp ˈtɪr/', pos: 'Tính từ ghép', meaning: 'hàng đầu, xuất sắc nhất', explanation: 'Tính từ ghép có dấu gạch nối dùng trước danh từ để chỉ đẳng cấp cao nhất.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'talent', type: 'single', ipa: '/ˈtælənt/', pos: 'Danh từ tập hợp', meaning: 'nhân tài, nhân sự giỏi', explanation: 'Trong tuyển dụng (HR), "talent" dùng không đếm được để chỉ đội ngũ ứng viên giỏi.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'and', type: 'single', ipa: '/ænd/', pos: 'Liên từ', meaning: 'và', explanation: 'Liên từ đẳng lập nối hai cụm động từ song song.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'cut down on', type: 'collocation', ipa: '/kʌt daʊn ɑːn/', pos: 'Cụm động từ (Phrasal Verb)', meaning: 'cắt giảm, tiết giảm', explanation: 'Đồng nghĩa với "reduce", thường đi kèm chi phí hoặc mức tiêu thụ.', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.' },
+            { text: 'overhead costs', type: 'compound', ipa: '/ˈoʊvərhed kɔːsts/', pos: 'Danh từ ghép tài chính', meaning: 'chi phí vận hành cố định', explanation: 'Thuật ngữ kế toán chỉ các chi phí duy trì hoạt động doanh nghiệp (thuê mặt bằng, điện nước...).', sentence: 'In recent years, multinational corporations have rolled out hybrid work models in order to attract top-tier talent and cut down on overhead costs.', punct: '.' },
+            { text: 'While', type: 'grammar', ipa: '/waɪl/', pos: 'Liên từ nhượng bộ', meaning: 'Mặc dù, trong khi', explanation: 'Đứng đầu câu mang nghĩa tương phản (tương đương "Although").', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'many managers', type: 'noun_phrase', ipa: '/ˈmeni ˈmænɪdʒərz/', pos: 'Cụm danh từ', meaning: 'nhiều nhà quản lý', explanation: '"Many" đi với danh từ đếm được số nhiều "managers".', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'initially', type: 'single', ipa: '/ɪˈnɪʃəli/', pos: 'Trạng từ', meaning: 'ban đầu, lúc mới đầu', explanation: 'Hàm ý quan điểm ban đầu này sau đó đã thay đổi trước thực tế mới.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'feared that', type: 'grammar', ipa: '/fɪrd ðæt/', pos: 'Động từ + Mệnh đề', meaning: 'lo ngại rằng', explanation: 'Động từ chia quá khứ đơn kết hợp mệnh đề danh ngữ "that".', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'remote work', type: 'noun_phrase', ipa: '/rɪˈmoʊt wɜːrk/', pos: 'Cụm danh từ', meaning: 'làm việc từ xa', explanation: 'Hình thức làm việc ngoài văn phòng truyền thống thông qua kết nối trực tuyến.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'might undermine', type: 'collocation', ipa: '/maɪt ˌʌndərˈmaɪn/', pos: 'Động từ khuyết thiếu + V', meaning: 'có thể làm suy yếu', explanation: '"Undermine" mang sắc thái làm xói mòn dần sự gắn kết hoặc nền tảng.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'team cohesion', type: 'noun_phrase', ipa: '/tiːm koʊˈhiːʒn/', pos: 'Cụm danh từ', meaning: 'sự gắn kết đội nhóm', explanation: '"Cohesion" chỉ tinh thần đoàn kết và phối hợp ăn ý giữa các thành viên.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.', punct: ',' },
+            { text: 'recent studies', type: 'noun_phrase', ipa: '/ˈriːsnt ˈstʌdiz/', pos: 'Cụm danh từ', meaning: 'các nghiên cứu gần đây', explanation: 'Chủ ngữ số nhiều dẫn chứng dữ liệu khách quan.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'indicate that', type: 'collocation', ipa: '/ˈɪndɪkeɪt ðæt/', pos: 'Động từ học thuật', meaning: 'chỉ ra rằng, cho thấy rằng', explanation: 'Từ vựng trang trọng thường dùng trong báo cáo thay cho "show".', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'employees', type: 'single', ipa: '/ɪmˈplɔɪiːz/', pos: 'Danh từ số nhiều', meaning: 'nhân viên', explanation: 'Danh từ chỉ người lao động (trọng âm rơi vào âm tiết thứ hai).', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'who are granted', type: 'grammar', ipa: '/huː ɑːr ˈɡræntɪd/', pos: 'Mệnh đề quan hệ bị động', meaning: 'những người được trao cho', explanation: '"Grant" (trao quyền) chia bị động trong mệnh đề quan hệ xác định.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'greater autonomy', type: 'noun_phrase', ipa: '/ˈɡreɪtər ɔːˈtɑːnəmi/', pos: 'Cụm danh từ', meaning: 'quyền tự chủ cao hơn', explanation: '"Autonomy" chỉ khả năng tự chủ động sắp xếp cách làm việc.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'often', type: 'single', ipa: '/ˈɔːfn/', pos: 'Trạng từ tần suất', meaning: 'thường xuyên', explanation: 'Đứng trước động từ thường "outperform".', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.' },
+            { text: 'outperform expectations', type: 'collocation', ipa: '/ˌaʊtpərˈfɔːrm ˌekspekˈteɪʃnz/', pos: 'Collocation', meaning: 'vượt xa kỳ vọng', explanation: 'Tiền tố "out-" mang nghĩa làm tốt hơn mức chuẩn hoặc mong đợi.', sentence: 'While many managers initially feared that remote work might undermine team cohesion, recent studies indicate that employees who are granted greater autonomy often outperform expectations.', punct: '.' }
+          ],
+          [
+            { text: 'Nevertheless', type: 'single', ipa: '/ˌnevərðəˈles/', pos: 'Trạng từ liên kết', meaning: 'Tuy nhiên, dẫu vậy', explanation: 'Từ nối trang trọng đặt đầu câu để chuyển sang lưu ý quan trọng.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.', punct: ',' },
+            { text: 'to sustain', type: 'grammar', ipa: '/tə səˈsteɪn/', pos: 'Động từ chỉ mục đích', meaning: 'để duy trì bền vững', explanation: 'Cụm "To + V-inf" nhấn mạnh mục tiêu cần giữ vững.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'this upward momentum', type: 'noun_phrase', ipa: '/ðɪs ˈʌpwərd moʊˈmentəm/', pos: 'Cụm danh từ', meaning: 'đà phát triển đi lên này', explanation: '"Momentum" chỉ động lực hoặc đà tăng trưởng đang thuận lợi.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.', punct: ',' },
+            { text: 'enterprises', type: 'single', ipa: '/ˈentərpraɪzɪz/', pos: 'Danh từ số nhiều', meaning: 'các doanh nghiệp', explanation: 'Từ trang trọng chỉ các công ty, tổ chức kinh doanh.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'must invest in', type: 'collocation', ipa: '/mʌst ɪnˈvest ɪn/', pos: 'Động từ + Giới từ', meaning: 'cần đầu tư vào', explanation: '"Invest" luôn đi kèm giới từ "in" khi chỉ đối tượng được rót vốn.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'seamless digital infrastructure', type: 'noun_phrase', ipa: '/ˈsiːmləs ˈdɪdʒɪtl ˈɪnfrəstrʌktʃər/', pos: 'Cụm danh từ', meaning: 'hạ tầng số liền mạch', explanation: '"Seamless" (không gián đoạn, mượt mà) bổ nghĩa cho "digital infrastructure".', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'and', type: 'single', ipa: '/ænd/', pos: 'Liên từ', meaning: 'và', explanation: 'Nối hai cụm động từ sau "must".', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'establish', type: 'single', ipa: '/ɪˈstæblɪʃ/', pos: 'Động từ', meaning: 'thiết lập, xây dựng', explanation: 'Mang nghĩa tạo dựng hệ thống hoặc quy trình bài bản.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.' },
+            { text: 'transparent communication channels', type: 'noun_phrase', ipa: '/trænsˈpærənt kəˌmjuːnɪˈkeɪʃn ˈtʃænlz/', pos: 'Cụm danh từ', meaning: 'các kênh giao tiếp minh bạch', explanation: '"Transparent" trong quản trị nghĩa là rõ ràng, công khai thông tin.', sentence: 'Nevertheless, to sustain this upward momentum, enterprises must invest in seamless digital infrastructure and establish transparent communication channels.', punct: '.' },
+            { text: 'Without clear policies', type: 'grammar', ipa: '/wɪˈðaʊt klɪr ˈpɑːləsiz/', pos: 'Cụm giới từ điều kiện', meaning: 'Nếu không có chính sách rõ ràng', explanation: '"Without + N" đóng vai trò như mệnh đề điều kiện phủ định.', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'to prevent', type: 'grammar', ipa: '/tə prɪˈvent/', pos: 'Động từ bổ nghĩa', meaning: 'nhằm ngăn ngừa', explanation: 'Giải thích mục đích của "clear policies".', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'burnout', type: 'compound', ipa: '/ˈbɜːrnaʊt/', pos: 'Danh từ ghép', meaning: 'tình trạng kiệt sức vì công việc', explanation: 'Trạng thái suy kiệt thể chất lẫn tinh thần do quá tải kéo dài.', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.', punct: ',' },
+            { text: 'the boundary between', type: 'collocation', ipa: '/ðə ˈbaʊndri bɪˈtwiːn/', pos: 'Danh từ + Giới từ', meaning: 'ranh giới giữa', explanation: '"Boundary" thường đi với "between A and B".', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'work and personal life', type: 'noun_phrase', ipa: '/wɜːrk ænd ˈpɜːrsənl laɪf/', pos: 'Cụm danh từ', meaning: 'công việc và đời sống cá nhân', explanation: 'Cụm từ đối xứng quen thuộc trong chủ đề work-life balance.', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'can quickly blur', type: 'collocation', ipa: '/kæn ˈkwɪkli blɜːr/', pos: 'Cụm động từ', meaning: 'có thể nhanh chóng bị xóa nhòa', explanation: '"Blur" (nội động từ) nghĩa là trở nên mờ nhạt, không còn ranh giới rõ rệt.', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.', punct: ',' },
+            { text: 'leading to', type: 'grammar', ipa: '/ˈliːdɪŋ tuː/', pos: 'Phân từ hiện tại chỉ kết quả', meaning: 'dẫn đến hệ quả là', explanation: 'Rút gọn mệnh đề quan hệ nối tiếp ("which leads to").', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'a significant rise in', type: 'collocation', ipa: '/ə sɪɡˈnɪfɪkənt raɪz ɪn/', pos: 'Collocation', meaning: 'sự gia tăng đáng kể về', explanation: 'Cấu trúc mô tả xu hướng tăng mạnh: "a significant rise/increase in + N".', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.' },
+            { text: 'employee turnover', type: 'compound', ipa: '/ɪmˈplɔɪiː ˈtɜːrnoʊvər/', pos: 'Thuật ngữ nhân sự', meaning: 'tỷ lệ nghỉ việc / biến động nhân sự', explanation: 'Thuật ngữ HR kinh điển trong TOEIC chỉ tốc độ nhân viên rời bỏ công ty.', sentence: 'Without clear policies to prevent burnout, the boundary between work and personal life can quickly blur, leading to a significant rise in employee turnover.', punct: '.' }
+          ]
+        ]
+      },
+      {
+        id: 'lesson_2_garden_shade',
+        title: 'Garden Shade Tree Landscaping',
+        source: 'TOEIC Part 7 / Business Advertisement',
+        paragraphs: [
+          [
+            { text: 'Garden Shade', type: 'noun_phrase', ipa: '/ˈɡɑːrdn ʃeɪd/', pos: 'Danh từ riêng', meaning: 'Công ty Garden Shade', explanation: 'Tên doanh nghiệp cung cấp dịch vụ cảnh quan cây xanh.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'creates', type: 'single', ipa: '/kriˈeɪts/', pos: 'Động từ', meaning: 'tạo nên, thiết kế', explanation: 'Chia ngôi thứ ba số ít thì hiện tại đơn.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'tree landscapes', type: 'noun_phrase', ipa: '/triː ˈlændskeɪps/', pos: 'Cụm danh từ', meaning: 'cảnh quan cây xanh', explanation: 'Chỉ bố cục và tiểu cảnh cây cối sân vườn.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'and', type: 'single', ipa: '/ænd/', pos: 'Liên từ', meaning: 'và', explanation: 'Nối hai cụm danh từ song song.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'hedges', type: 'single', ipa: '/ˈhedʒɪz/', pos: 'Danh từ số nhiều', meaning: 'hàng rào cây xanh', explanation: 'Các bụi cây được cắt tỉa gọn gàng làm rào chắn.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'to suit', type: 'grammar', ipa: '/tə suːt/', pos: 'Động từ chỉ mục đích', meaning: 'để phù hợp với', explanation: 'Cấu trúc "to + V-inf" diễn tả mục đích thiết kế.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.' },
+            { text: 'every garden', type: 'noun_phrase', ipa: '/ˈevri ˈɡɑːrdn/', pos: 'Cụm danh từ', meaning: 'mọi khu vườn', explanation: '"Every" đi kèm danh từ đếm được số ít.', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.', punct: ',' },
+            { text: 'no matter the size', type: 'grammar', ipa: '/noʊ ˈmætər ðə saɪz/', pos: 'Cấu trúc nhượng bộ', meaning: 'bất kể kích thước lớn hay nhỏ', explanation: 'Rút gọn của "no matter what the size is".', sentence: 'Garden Shade creates tree landscapes and hedges to suit every garden, no matter the size.', punct: '.' },
+            { text: 'Our designs', type: 'noun_phrase', ipa: '/ˈaʊər dɪˈzaɪnz/', pos: 'Cụm danh từ', meaning: 'Các thiết kế của chúng tôi', explanation: 'Chủ ngữ số nhiều của câu.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'have transformed', type: 'grammar', ipa: '/hæv trænsˈfɔːrmd/', pos: 'Thì hiện tại hoàn thành', meaning: 'đã biến đổi diện mạo', explanation: 'Diễn tả thành tựu tích lũy từ quá khứ đến hiện tại.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'small urban gardens', type: 'noun_phrase', ipa: '/smɔːl ˈɜːrbən ˈɡɑːrdnz/', pos: 'Cụm danh từ', meaning: 'những khu vườn đô thị nhỏ', explanation: 'Hai tính từ "small" và "urban" cùng bổ nghĩa cho "gardens".', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'as well as', type: 'collocation', ipa: '/æz wel æz/', pos: 'Cụm liên từ', meaning: 'cũng như là', explanation: 'Nối hai đối tượng song song từ nhỏ đến lớn.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'large-scale', type: 'compound', ipa: '/ˌlɑːrdʒ ˈskeɪl/', pos: 'Tính từ ghép', meaning: 'quy mô lớn', explanation: 'Tính từ ghép chỉ tầm vóc rộng lớn của dự án.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'projects', type: 'single', ipa: '/ˈprɑːdʒekts/', pos: 'Danh từ số nhiều', meaning: 'các dự án', explanation: 'Các công trình cảnh quan được thi công bài bản.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'commissioned by', type: 'grammar', ipa: '/kəˈmɪʃnd baɪ/', pos: 'Mệnh đề quan hệ rút gọn bị động', meaning: 'được đặt hàng bởi', explanation: 'Rút gọn từ "which were commissioned by".', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'architects', type: 'single', ipa: '/ˈɑːrkɪtekts/', pos: 'Danh từ số nhiều', meaning: 'các kiến trúc sư', explanation: 'Những người thiết kế công trình kiến trúc.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'and', type: 'single', ipa: '/ænd/', pos: 'Liên từ', meaning: 'và', explanation: 'Nối hai nhóm khách hàng doanh nghiệp.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.' },
+            { text: 'property developers', type: 'noun_phrase', ipa: '/ˈprɑːpərti dɪˈveləpərz/', pos: 'Cụm danh từ', meaning: 'các nhà phát triển bất động sản', explanation: 'Chủ đầu tư xây dựng khu dân cư và thương mại.', sentence: 'Our designs have transformed small urban gardens as well as large-scale projects commissioned by architects and property developers.', punct: '.' },
+            { text: 'For most projects', type: 'collocation', ipa: '/fɔːr moʊst ˈprɑːdʒekts/', pos: 'Cụm giới từ', meaning: 'Đối với hầu hết các dự án', explanation: 'Giới hạn phạm vi áp dụng của mệnh đề chính.', sentence: 'For most projects, we use trees from our own nurseries.', punct: ',' },
+            { text: 'we use', type: 'single', ipa: '/wi juːz/', pos: 'Chủ ngữ + Động từ', meaning: 'chúng tôi sử dụng', explanation: 'Khẳng định nguồn cung chủ lực.', sentence: 'For most projects, we use trees from our own nurseries.' },
+            { text: 'trees', type: 'single', ipa: '/triːz/', pos: 'Danh từ số nhiều', meaning: 'cây xanh', explanation: 'Tân ngữ trực tiếp của "use".', sentence: 'For most projects, we use trees from our own nurseries.' },
+            { text: 'from', type: 'single', ipa: '/frʌm/', pos: 'Giới từ', meaning: 'từ', explanation: 'Chỉ nguồn gốc xuất xứ.', sentence: 'For most projects, we use trees from our own nurseries.' },
+            { text: 'our own nurseries', type: 'noun_phrase', ipa: '/ˈaʊər oʊn ˈnɜːrsəriz/', pos: 'Cụm danh từ', meaning: 'chính các vườn ươm của chúng tôi', explanation: '"Nursery" trong lâm nghiệp nghĩa là vườn ươm cây giống.', sentence: 'For most projects, we use trees from our own nurseries.', punct: '.' }
+          ],
+          [
+            { text: 'However', type: 'single', ipa: '/haʊˈevər/', pos: 'Trạng từ liên kết', meaning: 'Tuy nhiên', explanation: 'Chuyển ý tương phản nêu hạn chế thực tế.', sentence: 'However, no single nursery can offer trees of all species and sizes.', punct: ',' },
+            { text: 'no single nursery', type: 'noun_phrase', ipa: '/noʊ ˈsɪŋɡl ˈnɜːrsəri/', pos: 'Cụm danh từ phủ định', meaning: 'không một vườn ươm đơn lẻ nào', explanation: '"No single + N số ít" nhấn mạnh sự phủ định tuyệt đối.', sentence: 'However, no single nursery can offer trees of all species and sizes.' },
+            { text: 'can offer', type: 'grammar', ipa: '/kæn ˈɔːfər/', pos: 'Động từ khuyết thiếu + V', meaning: 'có thể cung cấp', explanation: '"Offer" trong thương mại nghĩa là cung ứng sản phẩm.', sentence: 'However, no single nursery can offer trees of all species and sizes.' },
+            { text: 'trees', type: 'single', ipa: '/triːz/', pos: 'Danh từ số nhiều', meaning: 'các loại cây', explanation: 'Danh từ trung tâm.', sentence: 'However, no single nursery can offer trees of all species and sizes.' },
+            { text: 'of all species and sizes', type: 'collocation', ipa: '/əv ɔːl ˈspiːʃiːz ænd ˈsaɪzɪz/', pos: 'Cụm giới từ bổ nghĩa', meaning: 'thuộc mọi chủng loại và kích cỡ', explanation: '"Species" có dạng số ít và số nhiều giống hệt nhau.', sentence: 'However, no single nursery can offer trees of all species and sizes.', punct: '.' },
+            { text: 'That is why', type: 'grammar', ipa: '/ðæt ɪz waɪ/', pos: 'Cấu trúc mệnh đề danh ngữ', meaning: 'Đó là lý do tại sao', explanation: 'Nối câu chỉ hệ quả logic.', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'Garden Shade', type: 'noun_phrase', ipa: '/ˈɡɑːrdn ʃeɪd/', pos: 'Danh từ riêng', meaning: 'Garden Shade', explanation: 'Chủ ngữ mệnh đề sau "why".', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'has developed', type: 'grammar', ipa: '/hæz dɪˈveləpt/', pos: 'Thì hiện tại hoàn thành', meaning: 'đã xây dựng và phát triển', explanation: 'Quá trình hợp tác bền chặt kéo dài tới hiện tại.', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'close relationships with', type: 'collocation', ipa: '/kloʊs rɪˈleɪʃnʃɪps wɪð/', pos: 'Collocation', meaning: 'mối quan hệ hợp tác chặt chẽ với', explanation: '"Close" (/kloʊs/) đi với "relationship with sb".', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'many specialist growers', type: 'noun_phrase', ipa: '/ˈmeni ˈspeʃəlɪst ˈɡroʊərz/', pos: 'Cụm danh từ', meaning: 'nhiều nhà vườn chuyên canh', explanation: 'Những người trồng cây chuyên sâu về từng dòng cây đặc thù.', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'ready to', type: 'grammar', ipa: '/ˈredi tuː/', pos: 'Cụm tính từ rút gọn', meaning: 'luôn sẵn sàng để', explanation: 'Rút gọn từ "who are ready to".', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'provide us with', type: 'collocation', ipa: '/prəˈvaɪd ʌs wɪð/', pos: 'Cụm động từ cố định', meaning: 'cung cấp cho chúng tôi', explanation: 'Cấu trúc "provide someone with something".', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.' },
+            { text: 'the trees we need', type: 'grammar', ipa: '/ðə triːz wi niːd/', pos: 'Mệnh đề quan hệ lược đại từ', meaning: 'những loại cây mà chúng tôi cần', explanation: 'Lược bỏ đại từ quan hệ "that/which" trước chủ ngữ "we".', sentence: 'That is why Garden Shade has developed close relationships with many specialist growers ready to provide us with the trees we need.', punct: '.' },
+            { text: 'Such resources', type: 'noun_phrase', ipa: '/sʌtʃ ˈriːsɔːrsɪz/', pos: 'Cụm danh từ', meaning: 'Những nguồn lực như vậy', explanation: 'Quy chiếu lại mạng lưới đối tác vừa nêu.', sentence: 'Such resources give us the variety necessary to complete any order.' },
+            { text: 'give us', type: 'single', ipa: '/ɡɪv ʌs/', pos: 'Động từ + Tân ngữ', meaning: 'mang lại cho chúng tôi', explanation: 'Cấu trúc "give + O1 + O2".', sentence: 'Such resources give us the variety necessary to complete any order.' },
+            { text: 'the variety', type: 'single', ipa: '/ðə vəˈraɪəti/', pos: 'Danh từ', meaning: 'sự đa dạng', explanation: 'Sự phong phú về lựa chọn cây trồng.', sentence: 'Such resources give us the variety necessary to complete any order.' },
+            { text: 'necessary to complete', type: 'grammar', ipa: '/ˈnesəseri tə kəmˈpliːt/', pos: 'Cụm tính từ bổ nghĩa sau danh từ', meaning: 'cần thiết để hoàn thành', explanation: 'Rút gọn của "which is necessary to complete".', sentence: 'Such resources give us the variety necessary to complete any order.' },
+            { text: 'any order', type: 'noun_phrase', ipa: '/ˈeni ˈɔːrdər/', pos: 'Cụm danh từ', meaning: 'bất kỳ đơn đặt hàng nào', explanation: '"Any" trong câu khẳng định nghĩa là "bất kỳ... nào".', sentence: 'Such resources give us the variety necessary to complete any order.', punct: '.' }
+          ],
+          [
+            { text: 'In other words', type: 'collocation', ipa: '/ɪn ˈʌðər wɜːrdz/', pos: 'Thành ngữ nối câu', meaning: 'Nói cách khác', explanation: 'Tóm lược lại thông điệp cốt lõi một cách thuyết phục.', sentence: 'In other words, whatever your landscape design dream, we can make it happen.', punct: ',' },
+            { text: 'whatever', type: 'grammar', ipa: '/wɔːtˈevər/', pos: 'Từ hạn định nhượng bộ', meaning: 'bất kể điều gì', explanation: 'Mở đầu mệnh đề nhượng bộ không giới hạn.', sentence: 'In other words, whatever your landscape design dream, we can make it happen.' },
+            { text: 'your landscape design dream', type: 'noun_phrase', ipa: '/jɔːr ˈlændskeɪp dɪˈzaɪn driːm/', pos: 'Cụm danh từ', meaning: 'giấc mơ thiết kế cảnh quan của bạn', explanation: 'Cụm danh từ ghép chỉ mong muốn thẩm mỹ của khách hàng.', sentence: 'In other words, whatever your landscape design dream, we can make it happen.', punct: ',' },
+            { text: 'we can', type: 'single', ipa: '/wi kæn/', pos: 'Chủ ngữ + Động từ', meaning: 'chúng tôi đều có thể', explanation: 'Khẳng định năng lực thực thi.', sentence: 'In other words, whatever your landscape design dream, we can make it happen.' },
+            { text: 'make it happen', type: 'collocation', ipa: '/meɪk ɪt ˈhæpən/', pos: 'Collocation', meaning: 'biến điều đó thành hiện thực', explanation: 'Cấu trúc sai khiến "make + O + V-inf".', sentence: 'In other words, whatever your landscape design dream, we can make it happen.', punct: '.' }
+          ]
+        ]
+      },
+      {
+        id: 'lesson_3_amon_donates',
+        title: 'Amon Donates to Music School in Grenel City',
+        source: 'TOEIC Part 7 / Press Release & News',
+        paragraphs: [
+          [
+            { text: 'A spokesperson for', type: 'collocation', ipa: '/ə ˈspoʊkspɜːrsn fɔːr/', pos: 'Danh từ + Giới từ', meaning: 'Người phát ngôn của', explanation: '"Spokesperson" đi với giới từ "for" chỉ đại diện phát ngôn.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'Brenda Amon', type: 'noun_phrase', ipa: '/ˈbrendə ˈeɪmən/', pos: 'Danh từ riêng', meaning: 'Brenda Amon', explanation: 'Tên nữ nghệ sĩ dương cầm.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'has confirmed that', type: 'grammar', ipa: '/hæz kənˈfɜːrmd ðæt/', pos: 'Thì hiện tại hoàn thành', meaning: 'đã xác nhận rằng', explanation: 'Nhấn mạnh thông tin vừa được xác thực chính thức.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'the pianist', type: 'noun_phrase', ipa: '/ðə ˈpiːənɪst/', pos: 'Cụm danh từ', meaning: 'nữ nghệ sĩ dương cầm này', explanation: 'Dùng "the" quy chiếu lại Brenda Amon để tránh lặp tên.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'made a sizeable donation', type: 'collocation', ipa: '/meɪd ə ˈsaɪzəbl doʊˈneɪʃn/', pos: 'Collocation', meaning: 'đã quyên góp một khoản đáng kể', explanation: '"Make a donation" + tính từ "sizeable" (khá lớn, đáng kể).', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'toward', type: 'single', ipa: '/tɔːrd/', pos: 'Giới từ', meaning: 'nhằm đóng góp vào', explanation: 'Chỉ mục đích tài trợ cho dự án cụ thể.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'the expansion of', type: 'noun_phrase', ipa: '/ðə ɪkˈspænʃn əv/', pos: 'Cụm danh từ', meaning: 'việc mở rộng quy mô của', explanation: 'Danh từ của "expand", chỉ sự mở rộng cơ sở vật chất.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.' },
+            { text: 'the Grenel City Conservatory of Music', type: 'noun_phrase', ipa: '/ðə ˈɡrenl ˈsɪti kənˈsɜːrvətɔːri əv ˈmjuːzɪk/', pos: 'Danh từ riêng', meaning: 'Nhạc viện Thành phố Grenel', explanation: '"Conservatory" là học viện/nhạc viện đào tạo nghệ thuật.', sentence: 'A spokesperson for Brenda Amon has confirmed that the pianist made a sizeable donation toward the expansion of the Grenel City Conservatory of Music.', punct: '.' },
+            { text: '"Without', type: 'grammar', ipa: '/wɪˈðaʊt/', pos: 'Giới từ điều kiện giả định', meaning: '"Nếu không có', explanation: 'Mở đầu câu điều kiện loại 3 trái ngược với quá khứ.', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."' },
+            { text: 'her generous support', type: 'noun_phrase', ipa: '/hɜːr ˈdʒenərəs səˈpɔːrt/', pos: 'Cụm danh từ', meaning: 'sự hỗ trợ hào phóng của bà ấy', explanation: '"Generous" (hào phóng) bổ nghĩa cho "support".', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."', punct: ',"' },
+            { text: 'said Marc Diaz', type: 'grammar', ipa: '/sed mɑːrk ˈdiːæz/', pos: 'Đảo ngữ trích dẫn báo chí', meaning: 'ông Marc Diaz cho biết', explanation: 'Đảo động từ "said" lên trước tên người phát ngôn.', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."', punct: ',' },
+            { text: 'director of facility planning', type: 'noun_phrase', ipa: '/dəˈrektər əv fəˈsɪləti ˈplænɪŋ/', pos: 'Đồng vị ngữ chức danh', meaning: 'giám đốc quy hoạch cơ sở vật chất', explanation: 'Cụm chức danh đặt giữa hai dấu phẩy.', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."', punct: ',' },
+            { text: '"we would have been limited', type: 'grammar', ipa: '/wi wʊd hæv bɪn ˈlɪmɪtɪd/', pos: 'Câu điều kiện loại 3 (Bị động)', meaning: '"chúng tôi hẳn đã bị hạn chế', explanation: 'Kết quả giả định trong quá khứ nếu thiếu khoản tài trợ.', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."' },
+            { text: 'in our renovation plans', type: 'noun_phrase', ipa: '/ɪn ˈaʊər ˌrenəˈveɪʃn plænz/', pos: 'Cụm giới từ', meaning: 'trong các kế hoạch cải tạo', explanation: '"Renovation" (sự cải tạo, nâng cấp) là từ trọng tâm TOEIC.', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."' },
+            { text: 'going forward', type: 'collocation', ipa: '/ˈɡoʊɪŋ ˈfɔːrwərd/', pos: 'Business Idiom', meaning: 'trong thời gian tới, về sau này', explanation: 'Thành ngữ thương mại mang nghĩa "in the future".', sentence: '"Without her generous support," said Marc Diaz, director of facility planning, "we would have been limited in our renovation plans going forward."', punct: '."' }
+          ],
+          [
+            { text: 'The project', type: 'noun_phrase', ipa: '/ðə ˈprɑːdʒekt/', pos: 'Cụm danh từ', meaning: 'Dự án này', explanation: 'Chủ ngữ số ít.', sentence: 'The project had been delayed because of budget cuts.' },
+            { text: 'had been delayed', type: 'grammar', ipa: '/hæd bɪn dɪˈleɪd/', pos: 'Quá khứ hoàn thành bị động', meaning: 'đã từng bị trì hoãn', explanation: 'Sự việc kéo dài trước mốc nhận tài trợ.', sentence: 'The project had been delayed because of budget cuts.' },
+            { text: 'because of', type: 'grammar', ipa: '/bɪˈkɔːz əv/', pos: 'Giới từ kép chỉ nguyên nhân', meaning: 'bởi vì, do', explanation: 'Đi kèm cụm danh từ "budget cuts".', sentence: 'The project had been delayed because of budget cuts.' },
+            { text: 'budget cuts', type: 'noun_phrase', ipa: '/ˈbʌdʒɪt kʌts/', pos: 'Cụm danh từ', meaning: 'việc cắt giảm ngân sách', explanation: 'Collocation tài chính chỉ việc giảm vốn phân bổ.', sentence: 'The project had been delayed because of budget cuts.', punct: '.' },
+            { text: 'Now', type: 'single', ipa: '/naʊ/', pos: 'Trạng từ thời gian', meaning: 'Giờ đây, hiện tại', explanation: 'Tạo đối lập với tình trạng bế tắc trước đó.', sentence: 'Now, a new wing will be constructed on the south end of the existing conservatory.', punct: ',' },
+            { text: 'a new wing', type: 'noun_phrase', ipa: '/ə nuː wɪŋ/', pos: 'Cụm danh từ', meaning: 'một khu nhà phụ mới', explanation: '"Wing" trong kiến trúc là dãy nhà nhánh nối với tòa chính.', sentence: 'Now, a new wing will be constructed on the south end of the existing conservatory.' },
+            { text: 'will be constructed', type: 'grammar', ipa: '/wɪl bi kənˈstrʌktɪd/', pos: 'Tương lai đơn bị động', meaning: 'sẽ được xây dựng', explanation: '"Construct" mang sắc thái trang trọng hơn "build".', sentence: 'Now, a new wing will be constructed on the south end of the existing conservatory.' },
+            { text: 'on the south end of', type: 'collocation', ipa: '/ɑːn ðə saʊθ end əv/', pos: 'Cụm giới từ vị trí', meaning: 'ở phía đầu hướng nam của', explanation: 'Mô tả vị trí kiến trúc cụ thể.', sentence: 'Now, a new wing will be constructed on the south end of the existing conservatory.' },
+            { text: 'the existing conservatory', type: 'noun_phrase', ipa: '/ðə ɪɡˈzɪstɪŋ kənˈsɜːrvətɔːri/', pos: 'Cụm danh từ', meaning: 'tòa nhà nhạc viện hiện hữu', explanation: '"Existing" (hiện có) phân biệt công trình cũ với khu nhà mới.', sentence: 'Now, a new wing will be constructed on the south end of the existing conservatory.', punct: '.' },
+            { text: 'Once completed', type: 'grammar', ipa: '/wʌns kəmˈpliːtɪd/', pos: 'Mệnh đề trạng ngữ rút gọn', meaning: 'Một khi được hoàn thành', explanation: 'Rút gọn của "Once it is completed".', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.', punct: ',' },
+            { text: 'the building', type: 'noun_phrase', ipa: '/ðə ˈbɪldɪŋ/', pos: 'Cụm danh từ', meaning: 'tòa nhà này', explanation: 'Quy chiếu tới khu nhà mới.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.' },
+            { text: 'will boast', type: 'single', ipa: '/wɪl boʊst/', pos: 'Động từ', meaning: 'sẽ tự hào sở hữu', explanation: 'Trong bất động sản/quảng bá, "boast" nghĩa là có được tiện nghi nổi bật.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.' },
+            { text: 'a 700-seat auditorium', type: 'compound', ipa: '/ə ˌsevn ˈhʌndrəd siːt ˌɔːdɪˈtɔːriəm/', pos: 'Tính từ ghép + Danh từ', meaning: 'một khán phòng 700 chỗ ngồi', explanation: '"700-seat" dùng số ít; "auditorium" là khán phòng biểu diễn.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.', punct: ',' },
+            { text: 'state-of-the-art', type: 'compound', ipa: '/ˌsteɪt əv ði ˈɑːrt/', pos: 'Tính từ ghép', meaning: 'tối tân nhất, hiện đại bậc nhất', explanation: 'Tính từ ghép kinh điển trong TOEIC chỉ công nghệ tiên tiến nhất.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.' },
+            { text: 'recording studios', type: 'noun_phrase', ipa: '/rɪˈkɔːrdɪŋ ˈstuːdioʊz/', pos: 'Cụm danh từ', meaning: 'các phòng thu âm', explanation: 'Danh động từ "recording" bổ nghĩa chức năng cho "studios".', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.', punct: ',' },
+            { text: 'and', type: 'single', ipa: '/ænd/', pos: 'Liên từ', meaning: 'và', explanation: 'Kết thúc chuỗi liệt kê 3 hạng mục.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.' },
+            { text: 'new faculty and administrative offices', type: 'noun_phrase', ipa: '/nuː ˈfæklti ænd ədˈmɪnɪstreɪtɪv ˈɔːfɪsɪz/', pos: 'Cụm danh từ', meaning: 'các văn phòng mới cho giảng viên và hành chính', explanation: '"Faculty" là đội ngũ giảng viên; "administrative" là quản lý hành chính.', sentence: 'Once completed, the building will boast a 700-seat auditorium, state-of-the-art recording studios, and new faculty and administrative offices.', punct: '.' },
+            { text: 'Additionally', type: 'single', ipa: '/əˈdɪʃənəli/', pos: 'Trạng từ liên kết', meaning: 'Ngoài ra, thêm vào đó', explanation: 'Bổ sung thông tin về tiện ích khác.', sentence: 'Additionally, private practice rooms will be located adjacent to the current student lounge.', punct: ',' },
+            { text: 'private practice rooms', type: 'noun_phrase', ipa: '/ˈpraɪvət ˈpræktɪs ruːmz/', pos: 'Cụm danh từ', meaning: 'các phòng luyện tập cá nhân', explanation: 'Phòng tập đàn/luyện thanh riêng cho sinh viên.', sentence: 'Additionally, private practice rooms will be located adjacent to the current student lounge.' },
+            { text: 'will be located', type: 'grammar', ipa: '/wɪl bi ˈloʊkeɪtɪd/', pos: 'Tương lai đơn bị động', meaning: 'sẽ được bố trí tọa lạc', explanation: 'Mẫu câu chuẩn mô tả vị trí đặt phòng ban/công trình.', sentence: 'Additionally, private practice rooms will be located adjacent to the current student lounge.' },
+            { text: 'adjacent to', type: 'collocation', ipa: '/əˈdʒeɪsnt tuː/', pos: 'Tính từ + Giới từ', meaning: 'liền kề với, ngay sát bên', explanation: 'Đồng nghĩa trang trọng của "next to", luôn đi với "to".', sentence: 'Additionally, private practice rooms will be located adjacent to the current student lounge.' },
+            { text: 'the current student lounge', type: 'noun_phrase', ipa: '/ðə ˈkɜːrənt ˈstuːdnt laʊndʒ/', pos: 'Cụm danh từ', meaning: 'khu sinh hoạt chung hiện tại của sinh viên', explanation: '"Lounge" là phòng chờ hoặc không gian giao lưu chung.', sentence: 'Additionally, private practice rooms will be located adjacent to the current student lounge.', punct: '.' }
+          ]
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. STATE & STORAGE KEYS
+    // -------------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      LESSONS: 'lingoflip_v5_lessons',
+      FLIPPED: 'lingoflip_v5_flipped',
+      NOTEBOOK: 'lingoflip_v5_notebook',
+      SETTINGS: 'lingoflip_v5_settings'
+    };
+
+    const TYPE_META = {
+      single: { label: 'Từ đơn', underline: 'u-single', pill: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800' },
+      compound: { label: 'Từ ghép', underline: 'u-compound', pill: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800' },
+      collocation: { label: 'Collocation / Idiom', underline: 'u-collocation', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' },
+      noun_phrase: { label: 'Cụm danh từ', underline: 'u-noun_phrase', pill: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' },
+      grammar: { label: 'Cấu trúc ngữ pháp', underline: 'u-grammar', pill: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800' }
+    };
+
+    let appState = {
+      lessons: [],
+      activeLessonId: null,
+      flippedMap: {},
+      notebook: [],
+      openCardKey: null, // "pIdx:tIdx"
+      flashcardIdx: 0,
+      settings: {
+        fontSize: 18,
+        darkMode: false
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 3. INITIALIZATION & MIGRATION
+    // -------------------------------------------------------------------------
+    function bootstrapApp() {
+      try {
+        const savedLessons = localStorage.getItem(STORAGE_KEYS.LESSONS)
+          || localStorage.getItem('lingoflip_tabs_v4')
+          || localStorage.getItem('lingoflip_tabs_v3');
+
+        if (savedLessons) {
+          const parsed = JSON.parse(savedLessons);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.lessons = parsed.map((item, i) => normalizeLesson(item, i));
+          }
+        }
+        if (appState.lessons.length === 0) {
+          appState.lessons = DEFAULT_LESSONS.map((item, i) => normalizeLesson(item, i));
+        }
+
+        const savedFlipped = localStorage.getItem(STORAGE_KEYS.FLIPPED) || localStorage.getItem('lingoflip_flipped_v4');
+        if (savedFlipped) appState.flippedMap = JSON.parse(savedFlipped) || {};
+
+        const savedNotebook = localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || localStorage.getItem('lingoflip_notebook_v4');
+        if (savedNotebook) appState.notebook = JSON.parse(savedNotebook) || [];
+
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSettings) appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
+      } catch (err) {
+        appState.lessons = DEFAULT_LESSONS.map((item, i) => normalizeLesson(item, i));
+      }
+
+      appState.activeLessonId = appState.lessons[0]?.id || null;
+      persistAll();
+      applyDarkMode();
+      applyReaderFontSize();
+      setupDropzone();
+      renderInterface();
+    }
+
+    function persistAll() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(appState.lessons));
+        localStorage.setItem(STORAGE_KEYS.FLIPPED, JSON.stringify(appState.flippedMap));
+        localStorage.setItem(STORAGE_KEYS.NOTEBOOK, JSON.stringify(appState.notebook));
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+      } catch (e) {
+        notifyUser('Bộ nhớ trình duyệt gần đầy, hãy sao lưu ra file JSON!', 'error');
+      }
+    }
+
+    function normalizeLesson(raw, idx = 0) {
+      const validTypes = ['single', 'compound', 'collocation', 'noun_phrase', 'grammar'];
+      const id = raw.id || `lesson_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${idx}`;
+      const title = (raw.title || `Bài học #${idx + 1}`).trim();
+      const source = (raw.source || 'Tài liệu tiếng Anh').trim();
+
+      const paragraphs = (Array.isArray(raw.paragraphs) ? raw.paragraphs : []).map(para => {
+        const tokenList = Array.isArray(para) ? para : (para && Array.isArray(para.tokens) ? para.tokens : []);
+        const fallbackSentence = tokenList.map(t => (t.text || '') + (t.punct || '')).join(' ');
+        const cleanTokens = [];
+
+        tokenList.forEach(t => {
+          if (!t || typeof t.text !== 'string' || !t.text.trim()) return;
+          const txt = t.text.trim();
+          if (/^[.,!?;:)"”’]+$/.test(txt) && cleanTokens.length > 0) {
+            cleanTokens[cleanTokens.length - 1].punct = (cleanTokens[cleanTokens.length - 1].punct || '') + txt;
+            return;
+          }
+          const rawType = t.type || t.category || 'single';
+          const type = validTypes.includes(rawType) ? rawType : 'single';
+          cleanTokens.push({
+            text: txt,
+            type,
+            ipa: t.ipa || '/.../',
+            pos: t.pos || TYPE_META[type].label,
+            meaning: t.meaning || 'Chưa cập nhật nghĩa',
+            explanation: t.explanation || t.note || 'Bấm nút loa để nghe phát âm chuẩn.',
+            sentence: t.sentence || fallbackSentence,
+            punct: t.punct || ''
+          });
+        });
+        return cleanTokens;
+      }).filter(p => p.length > 0);
+
+      return { id, title, source, paragraphs };
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. BULLETPROOF FILE READER FOR MOBILE / OPERA / ANDROID / DESKTOP
+    // -------------------------------------------------------------------------
+    function readFileAsTextSafe(file) {
+      return new Promise((resolve, reject) => {
+        if (typeof file.text === 'function') {
+          file.text().then(resolve).catch(() => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('Không thể đọc tệp tin'));
+            reader.readAsText(file, 'UTF-8');
+          });
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('Không thể đọc tệp tin'));
+          reader.readAsText(file, 'UTF-8');
+        }
+      });
+    }
+
+    async function handleDirectFileSelect(event, fromModal = false) {
+      const files = event.target?.files;
+      if (!files || files.length === 0) return;
+
+      const fileArray = Array.from(files);
+      event.target.value = ''; // Reset immediately so re-selecting works on mobile
+
+      let addedLessons = [];
+      for (const file of fileArray) {
+        try {
+          const rawText = await readFileAsTextSafe(file);
+          const extracted = parseJsonPayload(rawText, file.name.replace(/\.json$/i, ''));
+          addedLessons.push(...extracted);
+        } catch (err) {
+          notifyUser(`Lỗi file "${file.name}": ${err.message}`, 'error');
+        }
+      }
+
+      if (addedLessons.length > 0) {
+        if (fromModal) closeAddModal();
+        appendLessonsAndSwitch(addedLessons);
+      }
+    }
+
+    function parseJsonPayload(rawText, fallbackTitle = 'Bài học mới') {
+      const cleaned = rawText
+        .replace(/^\uFEFF/, '')
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '');
+
+      const data = JSON.parse(cleaned);
+
+      if (data && typeof data === 'object' && Array.isArray(data.lessons)) {
+        return data.lessons.map((l, i) => normalizeLesson(l, i));
+      }
+      if (Array.isArray(data)) {
+        return data
+          .filter(item => item && Array.isArray(item.paragraphs))
+          .map((l, i) => normalizeLesson(l, i));
+      }
+      if (data && typeof data === 'object' && Array.isArray(data.paragraphs)) {
+        if (!data.title) data.title = fallbackTitle;
+        return [normalizeLesson(data, 0)];
+      }
+      throw new Error('JSON thiếu danh sách đoạn văn "paragraphs" hợp lệ.');
+    }
+
+    function appendLessonsAndSwitch(newLessons) {
+      const existingIds = new Set(appState.lessons.map(l => l.id));
+      const stamped = newLessons.map((lesson, i) => {
+        if (existingIds.has(lesson.id)) {
+          lesson.id = `lesson_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+        return lesson;
+      });
+
+      appState.lessons.push(...stamped);
+      const latest = stamped[stamped.length - 1];
+      appState.activeLessonId = latest.id;
+      appState.openCardKey = null;
+
+      persistAll();
+      renderInterface();
+
+      // Auto-scroll tab bar to the newly added tab on the right
+      requestAnimationFrame(() => {
+        const tabBar = document.getElementById('lessonTabsBar');
+        if (tabBar) tabBar.scrollLeft = tabBar.scrollWidth;
+      });
+
+      const msg = stamped.length === 1
+        ? `✅ Đã nạp thành công bài: ${latest.title}`
+        : `✅ Đã nạp thêm ${stamped.length} bài học mới!`;
+      notifyUser(msg, 'success');
+    }
+
+    function setupDropzone() {
+      const zone = document.getElementById('dropZoneLabel');
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+          e.preventDefault();
+          zone.classList.add('border-indigo-500', 'bg-indigo-50/40');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+          e.preventDefault();
+          zone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+        });
+      });
+      zone.addEventListener('drop', async e => {
+        const files = e.dataTransfer?.files;
+        if (!files || files.length === 0) return;
+        let added = [];
+        for (const f of Array.from(files)) {
+          try {
+            const txt = await readFileAsTextSafe(f);
+            added.push(...parseJsonPayload(txt, f.name.replace(/\.json$/i, '')));
+          } catch (err) {
+            notifyUser(`Lỗi file "${f.name}": ${err.message}`, 'error');
+          }
+        }
+        if (added.length > 0) {
+          closeAddModal();
+          appendLessonsAndSwitch(added);
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. RENDER ENGINE (TABS, SEAMLESS READING & IN-PLACE 3D FLIP)
+    // -------------------------------------------------------------------------
+    function currentLesson() {
+      return appState.lessons.find(l => l.id === appState.activeLessonId) || appState.lessons[0];
+    }
+
+    function calcStats(lesson) {
+      let total = 0;
+      let flipped = 0;
+      lesson.paragraphs.forEach((p, pIdx) => {
+        p.forEach((_, tIdx) => {
+          total++;
+          if (appState.flippedMap[`${lesson.id}:${pIdx}:${tIdx}`]) flipped++;
+        });
+      });
+      return { total, flipped, pct: total ? Math.round((flipped / total) * 100) : 0 };
+    }
+
+    function renderInterface() {
+      document.getElementById('badgeLessonCount').textContent = appState.lessons.length;
+      document.getElementById('badgeNotebookCount').textContent = appState.notebook.length;
+      renderLessonTabs();
+      renderReadingBody();
+    }
+
+    function renderLessonTabs() {
+      const bar = document.getElementById('lessonTabsBar');
+      bar.innerHTML = appState.lessons.map((lesson, idx) => {
+        const active = lesson.id === appState.activeLessonId;
+        const st = calcStats(lesson);
+        return `
+          <div onclick="selectLesson('${lesson.id}')" class="group flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer text-xs font-semibold shrink-0 border transition ${
+            active
+              ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 shadow-2xs'
+              : 'bg-white/60 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 border-transparent hover:bg-white dark:hover:bg-slate-800'
+          }">
+            <span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold ${
+              active ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+            }">${idx + 1}</span>
+            <span class="max-w-[145px] sm:max-w-[200px] truncate">${escHtml(lesson.title)}</span>
+            <span class="px-1.5 py-0.2 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${st.pct}%</span>
+            ${appState.lessons.length > 1 ? `
+              <button type="button" onclick="removeLesson(event, '${lesson.id}')" class="ml-0.5 text-slate-400 hover:text-rose-500 transition" title="Xóa bài">
+                <i class="fa-solid fa-xmark text-[11px]"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReadingBody() {
+      const lesson = currentLesson();
+      if (!lesson) return;
+
+      const st = calcStats(lesson);
+      document.getElementById('activeLessonSource').innerHTML = `<i class="fa-solid fa-book-open text-[10px]"></i><span>${escHtml(lesson.source)}</span>`;
+      document.getElementById('activeLessonTitle').textContent = lesson.title;
+      document.getElementById('activeLessonProgress').textContent = `Đã lật ${st.flipped}/${st.total} thẻ (${st.pct}%)`;
+
+      const closeBtn = document.getElementById('btnCloseOpenCard');
+      if (appState.openCardKey) closeBtn.classList.remove('hidden');
+      else closeBtn.classList.add('hidden');
+
+      const bodyEl = document.getElementById('readingBody');
+      bodyEl.innerHTML = lesson.paragraphs.map((para, pIdx) => {
+        const rowHtml = para.map((tok, tIdx) => {
+          const key = `${pIdx}:${tIdx}`;
+          if (appState.openCardKey === key) {
+            return renderBackCard(lesson, tok, pIdx, tIdx);
+          }
+          const meta = TYPE_META[tok.type] || TYPE_META.single;
+          const punct = tok.punct ? `<span>${escHtml(tok.punct)}</span>` : '';
+          return `<span class="token-wrapper"><span onclick="flipOpen(event, ${pIdx}, ${tIdx})" class="token-front ${meta.underline}">${escHtml(tok.text)}</span>${punct}</span>`;
+        }).join(' ');
+        return `<p>${rowHtml}</p>`;
+      }).join('');
+    }
+
+    function renderBackCard(lesson, tok, pIdx, tIdx) {
+      const meta = TYPE_META[tok.type] || TYPE_META.single;
+      const saved = appState.notebook.some(n => n.text.toLowerCase() === tok.text.toLowerCase() && n.lessonId === lesson.id);
+      const jsWord = escJs(tok.text);
+      const jsSent = escJs(tok.sentence || '');
+
+      return `
+        <span onclick="event.stopPropagation()" class="in-place-card">
+          <span class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-700">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${meta.pill}">
+              ${escHtml(tok.pos || meta.label)}
+            </span>
+            <span class="flex items-center gap-1">
+              <button type="button" onclick="toggleStarWord(${pIdx}, ${tIdx})" title="${saved ? 'Bỏ lưu' : 'Lưu vào Sổ tay'}" class="w-7 h-7 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950 flex items-center justify-center transition ${saved ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}">
+                <i class="${saved ? 'fa-solid' : 'fa-regular'} fa-star text-xs"></i>
+              </button>
+              <button type="button" onclick="closeOpenCard()" title="Úp thẻ lại" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
+            </span>
+          </span>
+
+          <span class="block mb-2.5">
+            <span class="block font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">${escHtml(tok.text)}</span>
+            <span class="block font-mono text-xs text-indigo-600 dark:text-indigo-400 mt-0.5">${escHtml(tok.ipa)}</span>
+          </span>
+
+          <span class="flex flex-wrap items-center gap-1.5 mb-3">
+            <button type="button" onclick="playPronunciation('${jsWord}', 'en-US', 1.0)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+              <i class="fa-solid fa-volume-high text-[10px]"></i> US
+            </button>
+            <button type="button" onclick="playPronunciation('${jsWord}', 'en-US', 0.75)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+              0.8x
+            </button>
+            <button type="button" onclick="playPronunciation('${jsWord}', 'en-GB', 1.0)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-xs font-semibold">
+              <i class="fa-solid fa-volume-low text-[10px]"></i> UK
+            </button>
+            ${tok.sentence ? `
+              <button type="button" onclick="playPronunciation('${jsSent}', 'en-US', 0.95)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold ml-auto">
+                <i class="fa-solid fa-headphones text-[10px]"></i> Cả câu
+              </button>
+            ` : ''}
+          </span>
+
+          <span class="block p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-100 dark:border-slate-700/80 mb-2">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Nghĩa sát ngữ cảnh</span>
+            <span class="block font-bold text-sm text-emerald-700 dark:text-emerald-400">${escHtml(tok.meaning)}</span>
+          </span>
+
+          <span class="block text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <i class="fa-solid fa-circle-info text-indigo-400 mr-1"></i>${escHtml(tok.explanation)}
+          </span>
+        </span>${tok.punct ? `<span>${escHtml(tok.punct)}</span>` : ''}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. CARD FLIP, AUDIO & NAVIGATION ACTIONS
+    // -------------------------------------------------------------------------
+    function flipOpen(e, pIdx, tIdx) {
+      e.stopPropagation();
+      const lesson = currentLesson();
+      if (!lesson) return;
+      const key = `${pIdx}:${tIdx}`;
+      appState.openCardKey = key;
+      appState.flippedMap[`${lesson.id}:${key}`] = true;
+      persistAll();
+      renderLessonTabs();
+      renderReadingBody();
+    }
+
+    function closeOpenCard() {
+      if (!appState.openCardKey) return;
+      appState.openCardKey = null;
+      renderReadingBody();
+    }
+
+    document.addEventListener('click', () => {
+      if (appState.openCardKey) closeOpenCard();
+      const menu = document.getElementById('moreMenuDropdown');
+      if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+    });
+
+    function toggleMoreMenu(e) {
+      e.stopPropagation();
+      document.getElementById('moreMenuDropdown').classList.toggle('hidden');
+    }
+
+    function selectLesson(id) {
+      if (appState.activeLessonId === id) return;
+      appState.activeLessonId = id;
+      appState.openCardKey = null;
+      window.speechSynthesis?.cancel();
+      renderInterface();
+    }
+
+    function removeLesson(e, id) {
+      e.stopPropagation();
+      if (appState.lessons.length <= 1) {
+        notifyUser('Cần giữ lại ít nhất 1 bài học.', 'error');
+        return;
+      }
+      appState.lessons = appState.lessons.filter(l => l.id !== id);
+      if (appState.activeLessonId === id) {
+        appState.activeLessonId = appState.lessons[0].id;
+        appState.openCardKey = null;
+      }
+      persistAll();
+      renderInterface();
+      notifyUser('Đã xóa bài học.', 'info');
+    }
+
+    function resetLessonProgress() {
+      const lesson = currentLesson();
+      if (!lesson) return;
+      Object.keys(appState.flippedMap).forEach(k => {
+        if (k.startsWith(lesson.id + ':')) delete appState.flippedMap[k];
+      });
+      appState.openCardKey = null;
+      persistAll();
+      renderInterface();
+      notifyUser('Đã đặt lại tiến độ bài này.', 'info');
+    }
+
+    function playPronunciation(text, lang = 'en-US', rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        notifyUser('Trình duyệt không hỗ trợ phát âm.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang.replace('_', '-').startsWith(lang) && (v.name.includes('Google') || v.name.includes('Natural')))
+        || voices.find(v => v.lang.replace('_', '-').startsWith(lang));
+      if (match) utter.voice = match;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function readEntirePassage() {
+      const lesson = currentLesson();
+      if (!lesson) return;
+      const text = lesson.paragraphs.map(p => p.map(t => t.text + (t.punct || '')).join(' ')).join(' ');
+      playPronunciation(text, 'en-US', 0.95);
+      notifyUser('Đang đọc toàn bộ bài văn...', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ADD LESSON MODAL (FILE, JSON PASTE, RAW TEXT)
+    // -------------------------------------------------------------------------
+    function openAddModal(mode = 'file') {
+      switchAddMode(mode);
+      document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.add('hidden');
+    }
+
+    function switchAddMode(mode) {
+      ['file', 'json', 'raw'].forEach(m => {
+        const btn = document.getElementById('tabBtn' + m[0].toUpperCase() + m.slice(1));
+        const panel = document.getElementById('panel' + m[0].toUpperCase() + m.slice(1));
+        if (m === mode) {
+          btn.className = 'px-3.5 py-2 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-white dark:bg-slate-900 whitespace-nowrap';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 whitespace-nowrap';
+          panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function copyAiPromptTemplate() {
+      const prompt = `Hãy phân tích đoạn văn tiếng Anh sau thành JSON chuẩn cho app LingoFlip (tách thành cụm từ/collocation/cấu trúc ngữ pháp tự nhiên, không bỏ sót từ nào):
+{
+  "title": "Tiêu đề bài",
+  "source": "TOEIC Part 7",
+  "paragraphs": [
+    [
+      {
+        "text": "từ hoặc cụm từ",
+        "type": "single | compound | collocation | noun_phrase | grammar",
+        "ipa": "/phiên âm IPA/",
+        "pos": "Loại từ / cấu trúc",
+        "meaning": "Nghĩa tiếng Việt sát ngữ cảnh",
+        "explanation": "Giải thích ngắn gọn sắc thái hoặc ngữ pháp",
+        "sentence": "Câu gốc chứa cụm từ này",
+        "punct": "dấu câu đi kèm nếu có (VD: , hoặc .)"
+      }
+    ]
+  ]
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = prompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      notifyUser('Đã sao chép Prompt mẫu cho AI!', 'success');
+    }
+
+    function insertSampleJson() {
+      const sample = {
+        title: 'Employee Recognition Program',
+        source: 'Internal Memo / TOEIC Part 7',
+        paragraphs: [
+          [
+            { text: 'We are pleased to announce', type: 'collocation', ipa: '/wi ɑːr pliːzd tu əˈnaʊns/', pos: 'Cấu trúc thông báo trang trọng', meaning: 'Chúng tôi hân hạnh thông báo', explanation: 'Mẫu câu mở đầu thông báo tích cực trong doanh nghiệp.', sentence: 'We are pleased to announce that Sarah Jenkins has been named Employee of the Month.' },
+            { text: 'that Sarah Jenkins', type: 'noun_phrase', ipa: '/ðæt ˈserə ˈdʒeŋkɪnz/', pos: 'Liên từ + Tên riêng', meaning: 'rằng cô Sarah Jenkins', explanation: 'Mở đầu mệnh đề danh ngữ làm tân ngữ cho "announce".', sentence: 'We are pleased to announce that Sarah Jenkins has been named Employee of the Month.' },
+            { text: 'has been named', type: 'grammar', ipa: '/hæz bɪn neɪmd/', pos: 'Hiện tại hoàn thành bị động', meaning: 'đã được vinh danh / bổ nhiệm là', explanation: '"Name" ở thể bị động mang nghĩa được chọn hoặc phong danh hiệu.', sentence: 'We are pleased to announce that Sarah Jenkins has been named Employee of the Month.' },
+            { text: 'Employee of the Month', type: 'noun_phrase', ipa: '/ɪmˈplɔɪiː əv ðə mʌnθ/', pos: 'Cụm danh từ danh hiệu', meaning: 'Nhân viên Xuất sắc của Tháng', explanation: 'Danh hiệu khen thưởng nhân sự định kỳ.', sentence: 'We are pleased to announce that Sarah Jenkins has been named Employee of the Month.', punct: '.' }
+          ]
+        ]
+      };
+      document.getElementById('pasteJsonTextarea').value = JSON.stringify(sample, null, 2);
+    }
+
+    function submitPastedJson() {
+      const raw = document.getElementById('pasteJsonTextarea').value.trim();
+      if (!raw) {
+        notifyUser('Vui lòng dán mã JSON trước khi nạp.', 'error');
+        return;
+      }
+      try {
+        const extracted = parseJsonPayload(raw);
+        document.getElementById('pasteJsonTextarea').value = '';
+        closeAddModal();
+        appendLessonsAndSwitch(extracted);
+      } catch (err) {
+        notifyUser('JSON không hợp lệ: ' + err.message, 'error');
+      }
+    }
+
+    function submitRawText() {
+      const title = document.getElementById('rawTitleInput').value.trim() || `Bài đọc #${appState.lessons.length + 1}`;
+      const source = document.getElementById('rawSourceInput').value.trim() || 'Quick Import';
+      const text = document.getElementById('rawTextInput').value.trim();
+      if (!text) {
+        notifyUser('Vui lòng nhập đoạn văn tiếng Anh.', 'error');
+        return;
+      }
+
+      const grammarWords = new Set(['although', 'though', 'while', 'whereas', 'because', 'since', 'unless', 'until', 'however', 'therefore', 'moreover', 'nevertheless', 'despite', 'without', 'which', 'who', 'whom', 'whose', 'that', 'where', 'when', 'if', 'whether']);
+      const paragraphs = text.split(/\n+/).map(p => p.trim()).filter(Boolean).map(pStr => {
+        const sentences = pStr.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [pStr];
+        const tokens = [];
+        sentences.forEach(sent => {
+          sent.trim().split(/\s+/).filter(Boolean).forEach(part => {
+            const m = part.match(/^([A-Za-z0-9'_$-]+)([.,!?;:)"”’]*)$/);
+            const core = m ? m[1] : part;
+            const punct = m ? (m[2] || '') : '';
+            let type = 'single';
+            if (core.includes('-')) type = 'compound';
+            else if (grammarWords.has(core.toLowerCase())) type = 'grammar';
+            tokens.push({
+              text: core,
+              type,
+              ipa: '/.../',
+              pos: TYPE_META[type].label,
+              meaning: 'Bấm biểu tượng Loa để nghe phát âm',
+              explanation: 'Được tách tự động từ văn bản thô.',
+              sentence: sent.trim(),
+              punct
+            });
+          });
+        });
+        return tokens;
+      });
+
+      document.getElementById('rawTitleInput').value = '';
+      document.getElementById('rawSourceInput').value = '';
+      document.getElementById('rawTextInput').value = '';
+      closeAddModal();
+      appendLessonsAndSwitch([normalizeLesson({ title, source, paragraphs })]);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. OVERVIEW & NOTEBOOK MODALS
+    // -------------------------------------------------------------------------
+    function openOverviewModal() {
+      const box = document.getElementById('overviewListContainer');
+      box.innerHTML = appState.lessons.map((lesson, idx) => {
+        const st = calcStats(lesson);
+        const current = lesson.id === appState.activeLessonId;
+        return `
+          <div class="p-4 rounded-2xl border ${current ? 'border-indigo-300 bg-indigo-50/40 dark:border-indigo-800 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Bài ${idx + 1}</span>
+                <span class="text-xs text-slate-400 truncate">${escHtml(lesson.source)}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 dark:text-white truncate">${escHtml(lesson.title)}</h3>
+              <div class="flex items-center gap-2.5 pt-1">
+                <div class="flex-1 max-w-xs h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div class="h-full bg-indigo-600 rounded-full" style="width: ${st.pct}%"></div>
+                </div>
+                <span class="text-xs font-semibold text-slate-500">${st.flipped}/${st.total} (${st.pct}%)</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="selectLesson('${lesson.id}'); closeOverviewModal();" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                Học bài này
+              </button>
+              ${appState.lessons.length > 1 ? `
+                <button type="button" onclick="removeLesson(event, '${lesson.id}'); openOverviewModal();" class="p-2 rounded-xl text-slate-400 hover:text-rose-500">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('overviewModal').classList.remove('hidden');
+    }
+
+    function closeOverviewModal() {
+      document.getElementById('overviewModal').classList.add('hidden');
+    }
+
+    function toggleStarWord(pIdx, tIdx) {
+      const lesson = currentLesson();
+      if (!lesson) return;
+      const tok = lesson.paragraphs[pIdx][tIdx];
+      const idx = appState.notebook.findIndex(n => n.text.toLowerCase() === tok.text.toLowerCase() && n.lessonId === lesson.id);
+      if (idx >= 0) {
+        appState.notebook.splice(idx, 1);
+        notifyUser(`Đã xóa "${tok.text}" khỏi Sổ tay.`, 'info');
+      } else {
+        appState.notebook.unshift({
+          id: `nb_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          lessonId: lesson.id,
+          text: tok.text,
+          type: tok.type,
+          ipa: tok.ipa,
+          pos: tok.pos,
+          meaning: tok.meaning,
+          explanation: tok.explanation,
+          sentence: tok.sentence
+        });
+        notifyUser(`⭐ Đã lưu "${tok.text}" vào Sổ tay!`, 'success');
+      }
+      persistAll();
+      renderInterface();
+    }
+
+    function openNotebookModal() {
+      switchNotebookTab('list');
+      document.getElementById('notebookModal').classList.remove('hidden');
+    }
+
+    function closeNotebookModal() {
+      document.getElementById('notebookModal').classList.add('hidden');
+    }
+
+    function switchNotebookTab(tab) {
+      const btnList = document.getElementById('nbTabList');
+      const btnFc = document.getElementById('nbTabFlashcard');
+      const panelList = document.getElementById('nbListPanel');
+      const panelFc = document.getElementById('nbFlashcardPanel');
+
+      if (tab === 'list') {
+        btnList.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 shadow-2xs';
+        btnFc.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+        panelList.classList.remove('hidden');
+        panelFc.classList.add('hidden');
+        renderNotebookList();
+      } else {
+        btnFc.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 shadow-2xs';
+        btnList.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+        panelFc.classList.remove('hidden');
+        panelList.classList.add('hidden');
+        appState.flashcardIdx = 0;
+        renderFlashcardView();
+      }
+    }
+
+    function renderNotebookList() {
+      const box = document.getElementById('nbItemsContainer');
+      const q = (document.getElementById('nbSearchInput')?.value || '').toLowerCase().trim();
+      const items = appState.notebook.filter(n => !q || n.text.toLowerCase().includes(q) || n.meaning.toLowerCase().includes(q));
+
+      if (items.length === 0) {
+        box.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Chưa có từ vựng nào trong Sổ tay. Hãy bấm biểu tượng Ngôi sao trên thẻ để lưu.</div>`;
+        return;
+      }
+
+      box.innerHTML = items.map(n => {
+        const meta = TYPE_META[n.type] || TYPE_META.single;
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${meta.pill}">${escHtml(meta.label)}</span>
+                <span class="font-bold text-slate-900 dark:text-white">${escHtml(n.text)}</span>
+                <span class="font-mono text-xs text-indigo-600 dark:text-indigo-400">${escHtml(n.ipa)}</span>
+              </div>
+              <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400">${escHtml(n.meaning)}</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escHtml(n.explanation)}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="playPronunciation('${escJs(n.text)}', 'en-US', 1.0)" class="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 hover:text-indigo-600 flex items-center justify-center shadow-2xs">
+                <i class="fa-solid fa-volume-high text-xs"></i>
+              </button>
+              <button type="button" onclick="deleteNotebookWord('${n.id}')" class="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 hover:text-rose-500 flex items-center justify-center shadow-2xs">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteNotebookWord(id) {
+      appState.notebook = appState.notebook.filter(n => n.id !== id);
+      persistAll();
+      renderInterface();
+      renderNotebookList();
+    }
+
+    function renderFlashcardView() {
+      const panel = document.getElementById('nbFlashcardPanel');
+      if (appState.notebook.length === 0) {
+        panel.innerHTML = `<p class="text-sm text-slate-400 py-10">Chưa có từ vựng nào để ôn tập Flashcard.</p>`;
+        return;
+      }
+      const len = appState.notebook.length;
+      const idx = ((appState.flashcardIdx % len) + len) % len;
+      appState.flashcardIdx = idx;
+      const item = appState.notebook[idx];
+      const meta = TYPE_META[item.type] || TYPE_META.single;
+
+      panel.innerHTML = `
+        <div class="w-full max-w-md space-y-4">
+          <div class="flex justify-between text-xs font-semibold text-slate-500">
+            <span>Thẻ ${idx + 1} / ${len}</span>
+            <span>Chạm vào thẻ để lật 3D</span>
+          </div>
+          <div class="fc-scene h-60 cursor-pointer" onclick="this.querySelector('.fc-inner').classList.toggle('is-flipped')">
+            <div class="fc-inner">
+              <div class="fc-face rounded-3xl bg-white dark:bg-slate-800 border-2 border-indigo-200 dark:border-indigo-800 p-6 flex flex-col items-center justify-center text-center shadow-md">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${meta.pill} mb-2.5">${escHtml(meta.label)}</span>
+                <div class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-1">${escHtml(item.text)}</div>
+                <div class="font-mono text-sm text-indigo-600 dark:text-indigo-400 mb-3">${escHtml(item.ipa)}</div>
+                <button type="button" onclick="event.stopPropagation(); playPronunciation('${escJs(item.text)}', 'en-US', 1.0)" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-semibold">
+                  <i class="fa-solid fa-volume-high mr-1"></i>Nghe phát âm
+                </button>
+              </div>
+              <div class="fc-face fc-back rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-6 flex flex-col justify-between shadow-md">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-bold mb-1">Nghĩa tiếng Việt</div>
+                  <div class="text-lg sm:text-xl font-extrabold mb-2.5">${escHtml(item.meaning)}</div>
+                  <p class="text-xs text-indigo-100 leading-relaxed bg-white/10 p-3 rounded-xl">${escHtml(item.explanation)}</p>
+                </div>
+                ${item.sentence ? `<p class="text-[11px] italic text-indigo-200 line-clamp-2">"${escHtml(item.sentence)}"</p>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-center gap-3">
+            <button type="button" onclick="appState.flashcardIdx--; renderFlashcardView();" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+              <i class="fa-solid fa-arrow-left mr-1"></i>Trước
+            </button>
+            <button type="button" onclick="appState.flashcardIdx++; renderFlashcardView();" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+              Tiếp<i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportNotebookCsv() {
+      if (appState.notebook.length === 0) {
+        notifyUser('Sổ tay đang trống.', 'error');
+        return;
+      }
+      const rows = [
+        ['Term', 'IPA', 'Part of Speech', 'Meaning', 'Explanation', 'Sentence'],
+        ...appState.notebook.map(n => [n.text, n.ipa, n.pos, n.meaning, n.explanation, n.sentence || ''])
+      ].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob('\uFEFF' + rows, 'lingoflip_notebook.csv', 'text/csv;charset=utf-8;');
+      notifyUser('Đã xuất Sổ tay ra file CSV!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. BACKUP, RESTORE, OFFLINE HTML & UTILITIES
+    // -------------------------------------------------------------------------
+    function exportBackupJson() {
+      document.getElementById('moreMenuDropdown').classList.add('hidden');
+      const backup = {
+        app: 'LingoFlip',
+        version: '5.0',
+        exportedAt: new Date().toISOString(),
+        lessons: appState.lessons,
+        flippedMap: appState.flippedMap,
+        notebook: appState.notebook
+      };
+      downloadBlob(JSON.stringify(backup, null, 2), `lingoflip_backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+      notifyUser('Đã tải xuống file sao lưu JSON!', 'success');
+    }
+
+    async function handleBackupRestoreSelect(event) {
+      document.getElementById('moreMenuDropdown').classList.add('hidden');
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      event.target.value = '';
+      try {
+        const text = await readFileAsTextSafe(file);
+        const data = JSON.parse(text.replace(/^\uFEFF/, ''));
+        if (data && Array.isArray(data.lessons)) {
+          appState.lessons = data.lessons.map((l, i) => normalizeLesson(l, i));
+          if (data.flippedMap) appState.flippedMap = data.flippedMap;
+          if (Array.isArray(data.notebook)) appState.notebook = data.notebook;
+          appState.activeLessonId = appState.lessons[0]?.id || null;
+          appState.openCardKey = null;
+          persistAll();
+          renderInterface();
+          notifyUser(`✅ Đã khôi phục ${appState.lessons.length} bài học!`, 'success');
+        } else {
+          notifyUser('File không đúng định dạng sao lưu toàn bộ.', 'error');
+        }
+      } catch (err) {
+        notifyUser('Lỗi đọc file sao lưu: ' + err.message, 'error');
+      }
+    }
+
+    function downloadOfflineHtml() {
+      document.getElementById('moreMenuDropdown').classList.add('hidden');
+      closeOpenCard();
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      downloadBlob(html, 'LingoFlip.html', 'text/html;charset=utf-8');
+      notifyUser('Đã tải xuống file LingoFlip.html dùng ngoại tuyến!', 'success');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleDarkMode() {
+      appState.settings.darkMode = !appState.settings.darkMode;
+      persistAll();
+      applyDarkMode();
+    }
+
+    function applyDarkMode() {
+      const dark = appState.settings.darkMode;
+      document.documentElement.classList.toggle('dark', dark);
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.className = dark ? 'fa-solid fa-sun text-amber-400 w-4' : 'fa-solid fa-moon text-amber-500 w-4';
+      if (label) label.textContent = dark ? 'Giao diện sáng (Light Mode)' : 'Giao diện tối (Dark Mode)';
+    }
+
+    function adjustFontSize(delta) {
+      appState.settings.fontSize = Math.min(25, Math.max(15, appState.settings.fontSize + delta));
+      persistAll();
+      applyReaderFontSize();
+    }
+
+    function applyReaderFontSize() {
+      const el = document.getElementById('readingBody');
+      if (el) el.style.fontSize = `${appState.settings.fontSize}px`;
+    }
+
+    function notifyUser(message, type = 'info') {
+      const stack = document.getElementById('toastStack');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escHtml(message)}</span>`;
+      stack.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escHtml(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function escJs(s) {
+      if (!s) return '';
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>
